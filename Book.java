@@ -47,6 +47,18 @@ public class Book extends LibraryItem implements Borrowable {
     }
 
     @Override
+    public void lend(Member member, int dueDay) {
+        this.borrower = member;
+        this.dueDay = dueDay;
+    }
+
+    @Override
+    public void takeBack() {
+        this.borrower = null;
+        this.dueDay = 0;
+    }
+
+    @Override
     public Queue<Member> getWaitList() {
         return waitList;
     }

@@ -9,5 +9,9 @@ public interface Borrowable {
 
     int getDueDay();
 
+    void lend(Member member, int dueDay);
+
+    void takeBack();
+
     Queue<Member> getWaitList();
 }

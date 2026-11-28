@@ -26,4 +26,16 @@ public abstract class Member {
     public abstract int getMaxItems();
 
     public abstract int getLoanPeriod();
+
+    public boolean isFull() {
+        return borrowed.size() >= getMaxItems();
+    }
+
+    public void addItem(Borrowable item) {
+        borrowed.add(item);
+    }
+
+    public void removeItem(Borrowable item) {
+        borrowed.remove(item);
+    }
 }

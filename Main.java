@@ -29,6 +29,12 @@ public class Main {
                     library.addMember(createMember(p[1], p[2], p[3]));
                     System.out.println("OK");
                     break;
+                case "BORROW":
+                    System.out.println(library.borrow(p[1], p[2]));
+                    break;
+                case "RETURN":
+                    System.out.println(library.returnItem(p[1]));
+                    break;
                 case "INVENTORY":
                     printReport(library.inventory());
                     break;
