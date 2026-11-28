@@ -1,0 +1,43 @@
+import java.util.LinkedList;
+import java.util.Queue;
+
+public class Book extends LibraryItem implements Borrowable {
+    private final String author;
+    private Member borrower;
+    private int dueDay;
+    private final Queue<Member> waitList = new LinkedList<>();
+
+    public Book(String id, String title, String author) {
+        super(id, title);
+        this.author = author;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    @Override
+    public String getType() {
+        return "BOOK";
+    }
+
+    @Override
+    public int getFinePerDay() {
+        return 2;
+    }
+
+    @Override
+    public Member getBorrower() {
+        return borrower;
+    }
+
+    @Override
+    public int getDueDay() {
+        return dueDay;
+    }
+
+    @Override
+    public Queue<Member> getWaitList() {
+        return waitList;
+    }
+}
