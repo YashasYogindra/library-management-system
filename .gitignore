@@ -1,0 +1,6 @@
+*.class
+out.txt
+.DS_Store
+.idea/
+*.iml
+.vscode/
