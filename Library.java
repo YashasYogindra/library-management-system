@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.TreeMap;
@@ -47,6 +48,51 @@ public class Library {
         return today;
     }
 
+    public List<String> search(String text) {
+        List<LibraryItem> matches = new ArrayList<>();
+        for (LibraryItem item : items.values()) {
+            if (item.getTitle().toLowerCase().contains(text.toLowerCase())) {
+                matches.add(item);
+            }
+        }
+        matches.sort(Comparator.comparing(LibraryItem::getTitle).thenComparing(LibraryItem::getId));
+        List<String> lines = new ArrayList<>();
+        for (LibraryItem item : matches) {
+            lines.add(item.getId() + "|" + item.getType() + "|" + item.getTitle());
+        }
+        return lines;
+    }
+
+    public List<String> loans(String memberId) throws LibraryException {
+        Member member = getMember(memberId);
+        List<Borrowable> loans = new ArrayList<>(member.getBorrowed());
+        loans.sort(Comparator.comparingInt(Borrowable::getDueDay)
+                .thenComparing(item -> asItem(item).getId()));
+        List<String> lines = new ArrayList<>();
+        for (Borrowable item : loans) {
+            lines.add(asItem(item).getId() + "|" + asItem(item).getTitle() + "|" + item.getDueDay());
+        }
+        return lines;
+    }
+
+    public List<String> overdue() {
+        List<Borrowable> late = new ArrayList<>();
+        for (LibraryItem item : items.values()) {
+            if (item instanceof Borrowable && daysLate((Borrowable) item) > 0) {
+                late.add((Borrowable) item);
+            }
+        }
+        late.sort(Comparator.comparingInt(this::daysLate).reversed()
+                .thenComparing(item -> asItem(item).getId()));
+        List<String> lines = new ArrayList<>();
+        for (Borrowable item : late) {
+            int fine = daysLate(item) * item.getFinePerDay();
+            lines.add(asItem(item).getId() + "|" + item.getBorrower().getId() + "|"
+                    + daysLate(item) + "|" + fine);
+        }
+        return lines;
+    }
+
     public List<String> inventory() {
         List<String> lines = new ArrayList<>();
         for (LibraryItem item : items.values()) {
@@ -80,9 +126,13 @@ public class Library {
     }
 
     private int daysLate(Borrowable item) {
-        if (today > item.getDueDay()) {
+        if (item.isOnLoan() && today > item.getDueDay()) {
             return today - item.getDueDay();
         }
         return 0;
+    }
+
+    private LibraryItem asItem(Borrowable item) {
+        return (LibraryItem) item;
     }
 }

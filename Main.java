@@ -41,6 +41,15 @@ public class Main {
                         int day = library.advance(Integer.parseInt(p[1]));
                         System.out.println("OK today is day " + day);
                         break;
+                    case "SEARCH":
+                        printReport(library.search(p[1]));
+                        break;
+                    case "LOANS":
+                        printReport(library.loans(p[1]));
+                        break;
+                    case "OVERDUE":
+                        printReport(library.overdue());
+                        break;
                     case "INVENTORY":
                         printReport(library.inventory());
                         break;
