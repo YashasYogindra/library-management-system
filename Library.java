@@ -16,45 +16,30 @@ public class Library {
         members.put(member.getId(), member);
     }
 
-    public String borrow(String memberId, String itemId) {
+    public int borrow(String memberId, String itemId) throws LibraryException {
         Member member = getMember(memberId);
-        if (member == null) {
-            return "ERROR member " + memberId + " not found";
-        }
-        if (getItem(itemId) == null) {
-            return "ERROR item " + itemId + " not found";
-        }
         Borrowable item = getBorrowable(itemId);
-        if (item == null) {
-            return "ERROR " + itemId + " cannot be borrowed";
-        }
         if (item.isOnLoan()) {
-            return "ERROR " + itemId + " is on loan";
+            throw new ItemNotAvailableException(itemId + " is on loan");
         }
         if (member.isFull()) {
-            return "ERROR " + memberId + " has reached the limit of " + member.getMaxItems();
+            throw new BorrowLimitExceededException(memberId + " has reached the limit of " + member.getMaxItems());
         }
         int dueDay = today + member.getLoanPeriod();
         item.lend(member, dueDay);
         member.addItem(item);
-        return "OK due on day " + dueDay;
+        return dueDay;
     }
 
-    public String returnItem(String itemId) {
-        if (getItem(itemId) == null) {
-            return "ERROR item " + itemId + " not found";
-        }
+    public String returnItem(String itemId) throws LibraryException {
         Borrowable item = getBorrowable(itemId);
-        if (item == null) {
-            return "ERROR " + itemId + " cannot be borrowed";
-        }
         if (!item.isOnLoan()) {
-            return "ERROR " + itemId + " is not on loan";
+            throw new ItemNotOnLoanException(itemId + " is not on loan");
         }
         int fine = daysLate(item) * item.getFinePerDay();
         item.getBorrower().removeItem(item);
         item.takeBack();
-        return "OK fine " + fine;
+        return "fine " + fine;
     }
 
     public int advance(int days) {
@@ -70,20 +55,28 @@ public class Library {
         return lines;
     }
 
-    private LibraryItem getItem(String id) {
-        return items.get(id);
-    }
-
-    private Member getMember(String id) {
-        return members.get(id);
-    }
-
-    private Borrowable getBorrowable(String id) {
-        LibraryItem item = getItem(id);
-        if (item instanceof Borrowable) {
-            return (Borrowable) item;
+    private LibraryItem getItem(String id) throws ItemNotFoundException {
+        LibraryItem item = items.get(id);
+        if (item == null) {
+            throw new ItemNotFoundException("item " + id + " not found");
         }
-        return null;
+        return item;
+    }
+
+    private Member getMember(String id) throws MemberNotFoundException {
+        Member member = members.get(id);
+        if (member == null) {
+            throw new MemberNotFoundException("member " + id + " not found");
+        }
+        return member;
+    }
+
+    private Borrowable getBorrowable(String id) throws LibraryException {
+        LibraryItem item = getItem(id);
+        if (!(item instanceof Borrowable)) {
+            throw new ItemNotAvailableException(id + " cannot be borrowed");
+        }
+        return (Borrowable) item;
     }
 
     private int daysLate(Borrowable item) {
