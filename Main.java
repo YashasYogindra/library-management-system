@@ -1,24 +1,60 @@
+import java.util.List;
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
-        LibraryItem[] items = {
-            new Book("B1", "Introduction to Algorithms", "Cormen"),
-            new Magazine("M1", "Resonance", "Oct 2026"),
-            new ReferenceBook("R1", "Mahabharata", "Vyasa")
-        };
-        for (LibraryItem item : items) {
-            String fine = (item instanceof Borrowable)
-                    ? "fine/day " + ((Borrowable) item).getFinePerDay()
-                    : "not borrowable";
-            System.out.println(item.getId() + " " + item.getType() + " " + fine);
-        }
+        Library library = new Library();
+        Scanner in = new Scanner(System.in);
 
-        Member[] members = {
-            new Student("S1", "Ananya Rao"),
-            new Staff("T1", "Ravi Kumar"),
-            new Faculty("F1", "Meera Iyer")
-        };
-        for (Member m : members) {
-            System.out.println(m.getId() + " max " + m.getMaxItems() + " period " + m.getLoanPeriod());
+        while (in.hasNextLine()) {
+            String line = in.nextLine().trim();
+            if (line.isEmpty()) {
+                continue;
+            }
+            String[] p = line.split("\\|", -1);
+            switch (p[0]) {
+                case "ADD_BOOK":
+                    library.addItem(new Book(p[1], p[2], p[3]));
+                    System.out.println("OK");
+                    break;
+                case "ADD_MAGAZINE":
+                    library.addItem(new Magazine(p[1], p[2], p[3]));
+                    System.out.println("OK");
+                    break;
+                case "ADD_REFERENCE":
+                    library.addItem(new ReferenceBook(p[1], p[2], p[3]));
+                    System.out.println("OK");
+                    break;
+                case "ADD_MEMBER":
+                    library.addMember(createMember(p[1], p[2], p[3]));
+                    System.out.println("OK");
+                    break;
+                case "INVENTORY":
+                    printReport(library.inventory());
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private static Member createMember(String id, String name, String type) {
+        switch (type) {
+            case "STUDENT":
+                return new Student(id, name);
+            case "STAFF":
+                return new Staff(id, name);
+            default:
+                return new Faculty(id, name);
+        }
+    }
+
+    private static void printReport(List<String> lines) {
+        if (lines.isEmpty()) {
+            System.out.println("NONE");
+        }
+        for (String line : lines) {
+            System.out.println(line);
         }
     }
 }

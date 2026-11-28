@@ -22,8 +22,18 @@ public class Magazine extends LibraryItem implements Borrowable {
     }
 
     @Override
+    public String getStatus() {
+        return isOnLoan() ? "ON_LOAN|" + borrower.getId() : "AVAILABLE";
+    }
+
+    @Override
     public int getFinePerDay() {
         return 1;
+    }
+
+    @Override
+    public boolean isOnLoan() {
+        return borrower != null;
     }
 
     @Override

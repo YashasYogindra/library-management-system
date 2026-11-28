@@ -14,4 +14,9 @@ public class ReferenceBook extends LibraryItem {
     public String getType() {
         return "REFERENCE";
     }
+
+    @Override
+    public String getStatus() {
+        return "NOT_BORROWABLE";
+    }
 }

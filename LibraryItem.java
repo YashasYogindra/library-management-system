@@ -16,4 +16,6 @@ public abstract class LibraryItem {
     }
 
     public abstract String getType();
+
+    public abstract String getStatus();
 }
