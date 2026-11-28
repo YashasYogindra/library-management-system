@@ -1,0 +1,38 @@
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK due on day 14
+OK reserved
+OK reserved
+OK today is day 20
+OK fine 12, issued to S2 due on day 34
+OK due on day 34
+OK due on day 34
+OK due on day 41
+OK reserved
+OK reserved
+OK fine 0, issued to S1 due on day 34
+OK fine 0
+B1|BOOK|ON_LOAN|S2
+B2|BOOK|ON_LOAN|S2
+B3|BOOK|ON_LOAN|S2
+B4|BOOK|AVAILABLE
+M1|MAGAZINE|AVAILABLE
+OK fine 0, issued to T1 due on day 41
+OK fine 0
+OK due on day 34
+OK reserved
+OK fine 0, issued to S1 due on day 34
+M1|Resonance|34
+B3|Design Patterns|34
+B1|Clean Code|41
+B1|BOOK|ON_LOAN|T1
+B2|BOOK|AVAILABLE
+B3|BOOK|ON_LOAN|S2
+B4|BOOK|AVAILABLE
+M1|MAGAZINE|ON_LOAN|S1

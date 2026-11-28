@@ -37,6 +37,10 @@ public class Main {
                     case "RETURN":
                         System.out.println("OK " + library.returnItem(p[1]));
                         break;
+                    case "RESERVE":
+                        library.reserve(p[1], p[2]);
+                        System.out.println("OK reserved");
+                        break;
                     case "ADVANCE":
                         int day = library.advance(Integer.parseInt(p[1]));
                         System.out.println("OK today is day " + day);

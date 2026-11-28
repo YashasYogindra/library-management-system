@@ -26,10 +26,7 @@ public class Library {
         if (member.isFull()) {
             throw new BorrowLimitExceededException(memberId + " has reached the limit of " + member.getMaxItems());
         }
-        int dueDay = today + member.getLoanPeriod();
-        item.lend(member, dueDay);
-        member.addItem(item);
-        return dueDay;
+        return issue(item, member);
     }
 
     public String returnItem(String itemId) throws LibraryException {
@@ -40,7 +37,27 @@ public class Library {
         int fine = daysLate(item) * item.getFinePerDay();
         item.getBorrower().removeItem(item);
         item.takeBack();
-        return "fine " + fine;
+        Member next = nextWaiting(item);
+        if (next == null) {
+            return "fine " + fine;
+        }
+        int dueDay = issue(item, next);
+        return "fine " + fine + ", issued to " + next.getId() + " due on day " + dueDay;
+    }
+
+    public void reserve(String memberId, String itemId) throws LibraryException {
+        Member member = getMember(memberId);
+        Borrowable item = getBorrowable(itemId);
+        if (!item.isOnLoan()) {
+            throw new ReservationNotAllowedException(itemId + " is available");
+        }
+        if (item.getBorrower() == member) {
+            throw new ReservationNotAllowedException(memberId + " already has " + itemId);
+        }
+        if (item.getWaitList().contains(member)) {
+            throw new ReservationNotAllowedException(memberId + " already reserved " + itemId);
+        }
+        item.getWaitList().add(member);
     }
 
     public int advance(int days) {
@@ -134,5 +151,22 @@ public class Library {
 
     private LibraryItem asItem(Borrowable item) {
         return (LibraryItem) item;
+    }
+
+    private int issue(Borrowable item, Member member) {
+        int dueDay = today + member.getLoanPeriod();
+        item.lend(member, dueDay);
+        member.addItem(item);
+        item.getWaitList().remove(member);
+        return dueDay;
+    }
+
+    private Member nextWaiting(Borrowable item) {
+        for (Member member : item.getWaitList()) {
+            if (!member.isFull()) {
+                return member;
+            }
+        }
+        return null;
     }
 }
