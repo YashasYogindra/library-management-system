@@ -6,6 +6,7 @@ import java.util.TreeMap;
 public class Library {
     private final TreeMap<String, LibraryItem> items = new TreeMap<>();
     private final HashMap<String, Member> members = new HashMap<>();
+    private int today;
 
     public void addItem(LibraryItem item) {
         items.put(item.getId(), item);
@@ -33,9 +34,10 @@ public class Library {
         if (member.isFull()) {
             return "ERROR " + memberId + " has reached the limit of " + member.getMaxItems();
         }
-        item.lend(member, 0);
+        int dueDay = today + member.getLoanPeriod();
+        item.lend(member, dueDay);
         member.addItem(item);
-        return "OK";
+        return "OK due on day " + dueDay;
     }
 
     public String returnItem(String itemId) {
@@ -49,9 +51,15 @@ public class Library {
         if (!item.isOnLoan()) {
             return "ERROR " + itemId + " is not on loan";
         }
+        int fine = daysLate(item) * item.getFinePerDay();
         item.getBorrower().removeItem(item);
         item.takeBack();
-        return "OK";
+        return "OK fine " + fine;
+    }
+
+    public int advance(int days) {
+        today = today + days;
+        return today;
     }
 
     public List<String> inventory() {
@@ -76,5 +84,12 @@ public class Library {
             return (Borrowable) item;
         }
         return null;
+    }
+
+    private int daysLate(Borrowable item) {
+        if (today > item.getDueDay()) {
+            return today - item.getDueDay();
+        }
+        return 0;
     }
 }

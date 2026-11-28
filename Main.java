@@ -35,6 +35,10 @@ public class Main {
                 case "RETURN":
                     System.out.println(library.returnItem(p[1]));
                     break;
+                case "ADVANCE":
+                    int day = library.advance(Integer.parseInt(p[1]));
+                    System.out.println("OK today is day " + day);
+                    break;
                 case "INVENTORY":
                     printReport(library.inventory());
                     break;
